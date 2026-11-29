@@ -1,4 +1,4 @@
-package com.example.misrutas
+package com.example.misrutas.pantallas
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.List
@@ -43,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.misrutas.modelo.Visita
+import com.example.misrutas.modelo.categorias
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +58,8 @@ fun PantallaPrincipal(
     alCambiarBusqueda: (String) -> Unit,
     alCambiarFiltro: (String?) -> Unit,
     alPulsarVisita: (Visita) -> Unit,
-    alPulsarAnadir: () -> Unit
+    alPulsarAnadir: () -> Unit,
+    alCerrarSesion: () -> Unit
 ) {
     var menuAbierto by remember { mutableStateOf(false) }
 
@@ -99,6 +103,12 @@ fun PantallaPrincipal(
                                 )
                             }
                         }
+                    }
+                    IconButton(onClick = alCerrarSesion) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = "Cerrar sesión"
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

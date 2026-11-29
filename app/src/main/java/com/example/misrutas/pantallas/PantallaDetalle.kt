@@ -1,4 +1,4 @@
-package com.example.misrutas
+package com.example.misrutas.pantallas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.misrutas.modelo.Visita
 
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -1,4 +1,4 @@
-package com.example.misrutas
+package com.example.misrutas.pantallas
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.misrutas.modelo.Visita
+import com.example.misrutas.modelo.categorias
 
 
 @Composable
