@@ -1,4 +1,6 @@
-package com.example.misrutas
+package com.example.misrutas.datos
+
+import com.example.misrutas.modelo.Visita
 
 
 object VisitaRepository {

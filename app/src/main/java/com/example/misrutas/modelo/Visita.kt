@@ -1,8 +1,10 @@
-package com.example.misrutas
+package com.example.misrutas.modelo
+
+import java.util.UUID
 
 
 data class Visita(
-    val id: String = java.util.UUID.randomUUID().toString(),
+    val id: String = UUID.randomUUID().toString(),
     val nombre: String,
     val fecha: String,
     val categoria: String,
