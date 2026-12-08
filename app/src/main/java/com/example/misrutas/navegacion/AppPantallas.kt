@@ -129,6 +129,14 @@ fun AppPantallas() {
                     )
                 }
             },
+            bottomBar = {
+                if (esNivelSuperior) {
+                    BarraInferior(
+                        destino = destino,
+                        alPulsarSeccion = { seccion -> navController.irASeccion(seccion.ruta) }
+                    )
+                }
+            },
             floatingActionButton = {
                 if (destino?.route == Rutas.LISTA) {
                     FloatingActionButton(onClick = { dialogoAltaAbierto = true }) {
