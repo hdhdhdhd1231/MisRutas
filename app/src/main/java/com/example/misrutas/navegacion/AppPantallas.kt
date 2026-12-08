@@ -24,6 +24,7 @@ import com.example.misrutas.modelo.Visita
 import com.example.misrutas.pantallas.ConfirmarBorradoDialogo
 import com.example.misrutas.pantallas.FormularioVisitaDialogo
 import com.example.misrutas.pantallas.PantallaDetalle
+import com.example.misrutas.pantallas.PantallaInicio
 import com.example.misrutas.pantallas.PantallaLogin
 import com.example.misrutas.pantallas.PantallaPrincipal
 import com.example.misrutas.pantallas.PantallaRecuperarClave
@@ -171,7 +172,16 @@ fun AppPantallas() {
             }
         }
 
-        navigation(route = Rutas.PRINCIPAL, startDestination = Rutas.LISTA) {
+        navigation(route = Rutas.PRINCIPAL, startDestination = Rutas.INICIO) {
+            composable(Rutas.INICIO) {
+                PantallaInicio(
+                    correo = AuthRepository.correoActual(),
+                    visitas = visitas,
+                    alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) },
+                    alVerVisitas = { navController.irASeccion(Rutas.LISTA) }
+                )
+            }
+
             composable(Rutas.LISTA) {
                 PantallaPrincipal(
                     visitas = visitasFiltradas,
