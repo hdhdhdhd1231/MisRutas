@@ -40,6 +40,10 @@ import com.example.misrutas.pantallas.PantallaPrincipal
 import com.example.misrutas.pantallas.PantallaRecuperarClave
 import com.example.misrutas.pantallas.PantallaRegistro
 import kotlinx.coroutines.launch
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 
 
 @Composable
@@ -47,6 +51,7 @@ fun AppPantallas() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val destinoInicial = remember { if (AuthRepository.haySesion()) Rutas.PRINCIPAL else Rutas.AUTH }
     var cargando by remember { mutableStateOf(false) }
     var errorAcceso by remember { mutableStateOf<String?>(null) }
@@ -76,6 +81,7 @@ fun AppPantallas() {
 
     fun cerrarSesion() {
         scope.launch {
+            drawerState.close()
             AuthRepository.cerrarSesion(context)
             navController.navigate(Rutas.AUTH) {
                 popUpTo(Rutas.PRINCIPAL) { inclusive = true }
@@ -90,70 +96,90 @@ fun AppPantallas() {
         }
     }
 
-    Scaffold(
-        topBar = {
-            if (enAreaPrincipal) {
-                BarraSuperior(
-                    titulo = titulo,
-                    esNivelSuperior = esNivelSuperior,
-                    categoriaFiltro = categoriaFiltro,
-                    alAbrirMenu = { },
-                    alVolver = { navController.navigateUp() },
-                    alAnadir = { dialogoAltaAbierto = true },
-                    alFiltrar = { categoria ->
-                        categoriaFiltro = categoria
-                        navController.irASeccion(Rutas.LISTA)
-                    },
-                    alCerrarSesion = { cerrarSesion() }
-                )
-            }
-        },
-        floatingActionButton = {
-            if (destino?.route == Rutas.LISTA) {
-                FloatingActionButton(onClick = { dialogoAltaAbierto = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Añadir visita")
-                }
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { paddingValues ->
-        NavHost(
-            navController = navController,
-            startDestination = destinoInicial,
-            modifier = Modifier.padding(paddingValues),
-            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
-            exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
-            popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) },
-            popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) }
-        ) {
-            navigation(route = Rutas.AUTH, startDestination = Rutas.LOGIN) {
-                composable(Rutas.LOGIN) {
-                    PantallaLogin(
-                        cargando = cargando,
-                        error = errorAcceso,
-                        alEntrar = { email, clave ->
-                            cargando = true
-                            errorAcceso = null
-                            AuthRepository.iniciarSesion(email, clave) { error ->
-                                cargando = false
-                                if (error == null) {
-                                    mensaje = "Sesión iniciada como ${AuthRepository.correoActual()}"
-                                    navController.navigate(Rutas.PRINCIPAL) {
-                                        popUpTo(Rutas.AUTH) { inclusive = true }
-                                    }
-                                } else {
-                                    errorAcceso = error
-                                }
-                            }
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = esNivelSuperior,
+        drawerContent = {
+            ContenidoMenuLateral(
+                correo = AuthRepository.correoActual(),
+                destino = destino,
+                alPulsarSeccion = { seccion ->
+                    scope.launch { drawerState.close() }
+                    navController.irASeccion(seccion.ruta)
+                },
+                alCerrarSesion = { cerrarSesion() }
+            )
+        }
+    ) {
+        Scaffold(
+            topBar = {
+                if (enAreaPrincipal) {
+                    BarraSuperior(
+                        titulo = titulo,
+                        esNivelSuperior = esNivelSuperior,
+                        categoriaFiltro = categoriaFiltro,
+                        alAbrirMenu = { scope.launch { drawerState.open() } },
+                        alVolver = { navController.navigateUp() },
+                        alAnadir = { dialogoAltaAbierto = true },
+                        alFiltrar = { categoria ->
+                            categoriaFiltro = categoria
+                            navController.irASeccion(Rutas.LISTA)
                         },
-                        alEntrarConGoogle = {
-                            cargando = true
-                            errorAcceso = null
-                            scope.launch {
-                                AuthRepository.iniciarSesionConGoogle(context) { error ->
+                        alCerrarSesion = { cerrarSesion() }
+                    )
+                }
+            },
+            floatingActionButton = {
+                if (destino?.route == Rutas.LISTA) {
+                    FloatingActionButton(onClick = { dialogoAltaAbierto = true }) {
+                        Icon(Icons.Default.Add, contentDescription = "Añadir visita")
+                    }
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { paddingValues ->
+            NavHost(
+                navController = navController,
+                startDestination = destinoInicial,
+                modifier = Modifier.padding(paddingValues),
+                enterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        tween(300)
+                    )
+                },
+                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        tween(300)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.End,
+                        tween(300)
+                    )
+                },
+                popExitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.End,
+                        tween(300)
+                    )
+                }
+            ) {
+                navigation(route = Rutas.AUTH, startDestination = Rutas.LOGIN) {
+                    composable(Rutas.LOGIN) {
+                        PantallaLogin(
+                            cargando = cargando,
+                            error = errorAcceso,
+                            alEntrar = { email, clave ->
+                                cargando = true
+                                errorAcceso = null
+                                AuthRepository.iniciarSesion(email, clave) { error ->
                                     cargando = false
                                     if (error == null) {
-                                        mensaje = "Sesión iniciada como ${AuthRepository.correoActual()}"
+                                        mensaje =
+                                            "Sesión iniciada como ${AuthRepository.correoActual()}"
                                         navController.navigate(Rutas.PRINCIPAL) {
                                             popUpTo(Rutas.AUTH) { inclusive = true }
                                         }
@@ -161,107 +187,130 @@ fun AppPantallas() {
                                         errorAcceso = error
                                     }
                                 }
-                            }
-                        },
-                        alIrARegistro = {
-                            errorAcceso = null
-                            navController.navigate(Rutas.REGISTRO)
-                        },
-                        alIrARecuperar = {
-                            errorAcceso = null
-                            confirmacion = null
-                            navController.navigate(Rutas.RECUPERAR_CLAVE)
-                        }
-                    )
-                }
-
-                composable(Rutas.REGISTRO) {
-                    PantallaRegistro(
-                        cargando = cargando,
-                        error = errorAcceso,
-                        alRegistrar = { email, clave ->
-                            cargando = true
-                            errorAcceso = null
-                            AuthRepository.registrar(email, clave) { error ->
-                                cargando = false
-                                if (error == null) {
-                                    mensaje = "Cuenta creada. Bienvenido a MisRutas"
-                                    navController.navigate(Rutas.PRINCIPAL) {
-                                        popUpTo(Rutas.AUTH) { inclusive = true }
+                            },
+                            alEntrarConGoogle = {
+                                cargando = true
+                                errorAcceso = null
+                                scope.launch {
+                                    AuthRepository.iniciarSesionConGoogle(context) { error ->
+                                        cargando = false
+                                        if (error == null) {
+                                            mensaje =
+                                                "Sesión iniciada como ${AuthRepository.correoActual()}"
+                                            navController.navigate(Rutas.PRINCIPAL) {
+                                                popUpTo(Rutas.AUTH) { inclusive = true }
+                                            }
+                                        } else {
+                                            errorAcceso = error
+                                        }
                                     }
-                                } else {
-                                    errorAcceso = error
                                 }
+                            },
+                            alIrARegistro = {
+                                errorAcceso = null
+                                navController.navigate(Rutas.REGISTRO)
+                            },
+                            alIrARecuperar = {
+                                errorAcceso = null
+                                confirmacion = null
+                                navController.navigate(Rutas.RECUPERAR_CLAVE)
                             }
-                        },
-                        alVolver = {
-                            errorAcceso = null
-                            navController.popBackStack()
-                        }
-                    )
-                }
+                        )
+                    }
 
-                composable(Rutas.RECUPERAR_CLAVE) {
-                    PantallaRecuperarClave(
-                        cargando = cargando,
-                        error = errorAcceso,
-                        confirmacion = confirmacion,
-                        alEnviar = { email ->
-                            cargando = true
-                            errorAcceso = null
-                            confirmacion = null
-                            AuthRepository.recuperarClave(email) { error ->
-                                cargando = false
-                                if (error == null) {
-                                    confirmacion = "Si el correo existe, recibirás un enlace para cambiar la contraseña"
-                                } else {
-                                    errorAcceso = error
+                    composable(Rutas.REGISTRO) {
+                        PantallaRegistro(
+                            cargando = cargando,
+                            error = errorAcceso,
+                            alRegistrar = { email, clave ->
+                                cargando = true
+                                errorAcceso = null
+                                AuthRepository.registrar(email, clave) { error ->
+                                    cargando = false
+                                    if (error == null) {
+                                        mensaje = "Cuenta creada. Bienvenido a MisRutas"
+                                        navController.navigate(Rutas.PRINCIPAL) {
+                                            popUpTo(Rutas.AUTH) { inclusive = true }
+                                        }
+                                    } else {
+                                        errorAcceso = error
+                                    }
                                 }
+                            },
+                            alVolver = {
+                                errorAcceso = null
+                                navController.popBackStack()
                             }
-                        },
-                        alVolver = {
-                            errorAcceso = null
-                            confirmacion = null
-                            navController.popBackStack()
-                        }
-                    )
-                }
-            }
+                        )
+                    }
 
-            navigation(route = Rutas.PRINCIPAL, startDestination = Rutas.INICIO) {
-                composable(Rutas.INICIO) {
-                    PantallaInicio(
-                        correo = AuthRepository.correoActual(),
-                        visitas = visitas,
-                        alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) },
-                        alVerVisitas = { navController.irASeccion(Rutas.LISTA) }
-                    )
-                }
-
-                composable(Rutas.LISTA) {
-                    PantallaPrincipal(
-                        visitas = visitasFiltradas,
-                        busqueda = busqueda,
-                        categoriaFiltro = categoriaFiltro,
-                        alCambiarBusqueda = { busqueda = it },
-                        alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) }
-                    )
-                }
-
-                composable(
-                    route = Rutas.DETALLE,
-                    arguments = listOf(navArgument("visitaId") { type = NavType.StringType })
-                ) { entradaDetalle ->
-                    val visitaId = entradaDetalle.arguments?.getString("visitaId")
-                    val visita = visitas.find { it.id == visitaId }
-                    if (visita != null) {
-                        PantallaDetalle(
-                            visita = visita,
-                            alEditar = { visitaAEditarId = visita.id },
-                            alBorrar = { visitaABorrarId = visita.id }
+                    composable(Rutas.RECUPERAR_CLAVE) {
+                        PantallaRecuperarClave(
+                            cargando = cargando,
+                            error = errorAcceso,
+                            confirmacion = confirmacion,
+                            alEnviar = { email ->
+                                cargando = true
+                                errorAcceso = null
+                                confirmacion = null
+                                AuthRepository.recuperarClave(email) { error ->
+                                    cargando = false
+                                    if (error == null) {
+                                        confirmacion =
+                                            "Si el correo existe, recibirás un enlace para cambiar la contraseña"
+                                    } else {
+                                        errorAcceso = error
+                                    }
+                                }
+                            },
+                            alVolver = {
+                                errorAcceso = null
+                                confirmacion = null
+                                navController.popBackStack()
+                            }
                         )
                     }
                 }
+
+                navigation(route = Rutas.PRINCIPAL, startDestination = Rutas.INICIO) {
+                    composable(Rutas.INICIO) {
+                        PantallaInicio(
+                            correo = AuthRepository.correoActual(),
+                            visitas = visitas,
+                            alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) },
+                            alVerVisitas = { navController.irASeccion(Rutas.LISTA) }
+                        )
+                    }
+
+                    composable(Rutas.LISTA) {
+                        PantallaPrincipal(
+                            visitas = visitasFiltradas,
+                            busqueda = busqueda,
+                            categoriaFiltro = categoriaFiltro,
+                            alCambiarBusqueda = { busqueda = it },
+                            alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) }
+                        )
+                    }
+
+                    composable(
+                        route = Rutas.DETALLE,
+                        arguments = listOf(navArgument("visitaId") { type = NavType.StringType })
+                    ) { entradaDetalle ->
+                        val visitaId = entradaDetalle.arguments?.getString("visitaId")
+                        val visita = visitas.find { it.id == visitaId }
+                        if (visita != null) {
+                            PantallaDetalle(
+                                visita = visita,
+                                alEditar = { visitaAEditarId = visita.id },
+                                alBorrar = { visitaABorrarId = visita.id }
+                            )
+                        }
+                    }
+                }
+            }
+
+            BackHandler(enabled = drawerState.isOpen) {
+                scope.launch { drawerState.close() }
             }
         }
     }
