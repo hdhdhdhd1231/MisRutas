@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,21 +159,18 @@ fun FormularioVisitaDialogo(
     alCancelar: () -> Unit,
     alGuardar: (nombre: String, fecha: String, categoria: String, valoracion: Int, notas: String) -> Unit
 ) {
-    var nombre by remember { mutableStateOf(visitaAEditar?.nombre ?: "") }
-    var fecha by remember { mutableStateOf(visitaAEditar?.fecha ?: "") }
-    var categoria by remember { mutableStateOf(visitaAEditar?.categoria ?: categorias[0]) }
-    var valoracion by remember { mutableIntStateOf(visitaAEditar?.valoracion ?: 3) }
-    var notas by remember { mutableStateOf(visitaAEditar?.notas ?: "") }
-
-    var mostrarErrores by remember { mutableStateOf(false) }
-
+    var nombre by rememberSaveable { mutableStateOf(visitaAEditar?.nombre ?: "") }
+    var fecha by rememberSaveable { mutableStateOf(visitaAEditar?.fecha ?: "") }
+    var categoria by rememberSaveable { mutableStateOf(visitaAEditar?.categoria ?: categorias[0]) }
+    var valoracion by rememberSaveable { mutableIntStateOf(visitaAEditar?.valoracion ?: 3) }
+    var notas by rememberSaveable { mutableStateOf(visitaAEditar?.notas ?: "") }
+    var mostrarErrores by rememberSaveable { mutableStateOf(false) }
     val errorNombre = if (nombre.isBlank()) "El nombre es obligatorio" else null
     val errorFecha = when {
         fecha.isBlank() -> "La fecha es obligatoria"
         fecha.length != 10 || fecha[2] != '/' || fecha[5] != '/' || fecha.count { it.isDigit() } != 8 -> "Usa el formato dd/mm/aaaa"
         else -> null
     }
-
     val formularioValido = errorNombre == null && errorFecha == null
 
     AlertDialog(

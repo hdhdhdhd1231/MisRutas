@@ -17,13 +17,13 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.misrutas.datos.AuthRepository
+import com.example.misrutas.datos.VisitaRepository
+import com.example.misrutas.modelo.Visita
 import com.example.misrutas.pantallas.ConfirmarBorradoDialogo
 import com.example.misrutas.pantallas.FormularioVisitaDialogo
 import com.example.misrutas.pantallas.PantallaDetalle
-import com.example.misrutas.pantallas.PantallaPrincipal
-import com.example.misrutas.datos.VisitaRepository
-import com.example.misrutas.modelo.Visita
 import com.example.misrutas.pantallas.PantallaLogin
+import com.example.misrutas.pantallas.PantallaPrincipal
 import com.example.misrutas.pantallas.PantallaRecuperarClave
 import com.example.misrutas.pantallas.PantallaRegistro
 
@@ -31,17 +31,17 @@ import com.example.misrutas.pantallas.PantallaRegistro
 fun AppPantallas() {
     val navController = rememberNavController()
     val destinoInicial = remember { if (AuthRepository.haySesion()) Rutas.PRINCIPAL else Rutas.AUTH }
-
     var cargando by remember { mutableStateOf(false) }
     var errorAcceso by remember { mutableStateOf<String?>(null) }
     var confirmacion by remember { mutableStateOf<String?>(null) }
-
     var visitas by remember { mutableStateOf(VisitaRepository.obtenerVisitas()) }
     var busqueda by rememberSaveable { mutableStateOf("") }
     var categoriaFiltro by rememberSaveable { mutableStateOf<String?>(null) }
     var dialogoAltaAbierto by rememberSaveable { mutableStateOf(false) }
-    var visitaAEditar by remember { mutableStateOf<Visita?>(null) }
-    var visitaABorrar by remember { mutableStateOf<Visita?>(null) }
+    var visitaAEditarId by rememberSaveable { mutableStateOf<String?>(null) }
+    var visitaABorrarId by rememberSaveable { mutableStateOf<String?>(null) }
+    var visitaAEditar = visitas.find { it.id == visitaAEditarId }
+    var visitaABorrar = visitas.find { it.id == visitaABorrarId }
     var mensaje by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -180,8 +180,8 @@ fun AppPantallas() {
                         visita = visita,
                         snackbarHostState = snackbarHostState,
                         alVolver = { navController.popBackStack() },
-                        alEditar = { visitaAEditar = visita },
-                        alBorrar = { visitaABorrar = visita }
+                        alEditar = { visitaAEditarId = visita.id },
+                        alBorrar = { visitaABorrarId = visita.id }
                     )
                 }
             }
