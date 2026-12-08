@@ -8,8 +8,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -26,10 +28,13 @@ import com.example.misrutas.pantallas.PantallaLogin
 import com.example.misrutas.pantallas.PantallaPrincipal
 import com.example.misrutas.pantallas.PantallaRecuperarClave
 import com.example.misrutas.pantallas.PantallaRegistro
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppPantallas() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val destinoInicial = remember { if (AuthRepository.haySesion()) Rutas.PRINCIPAL else Rutas.AUTH }
     var cargando by remember { mutableStateOf(false) }
     var errorAcceso by remember { mutableStateOf<String?>(null) }
@@ -81,6 +86,23 @@ fun AppPantallas() {
                                 }
                             } else {
                                 errorAcceso = error
+                            }
+                        }
+                    },
+                    alEntrarConGoogle = {
+                        cargando = true
+                        errorAcceso = null
+                        scope.launch {
+                            AuthRepository.iniciarSesionConGoogle(context) { error ->
+                                cargando = false
+                                if (error == null) {
+                                    mensaje = "Sesión iniciada como ${AuthRepository.correoActual()}"
+                                    navController.navigate(Rutas.PRINCIPAL) {
+                                        popUpTo(Rutas.AUTH) { inclusive = true }
+                                    }
+                                } else {
+                                    errorAcceso = error
+                                }
                             }
                         }
                     },
@@ -161,9 +183,11 @@ fun AppPantallas() {
                     alPulsarVisita = { visita -> navController.navigate(Rutas.detalle(visita.id)) },
                     alPulsarAnadir = { dialogoAltaAbierto = true },
                     alCerrarSesion = {
-                        AuthRepository.cerrarSesion()
-                        navController.navigate(Rutas.AUTH) {
-                            popUpTo(Rutas.PRINCIPAL) { inclusive = true }
+                        scope.launch {
+                            AuthRepository.cerrarSesion(context)
+                            navController.navigate(Rutas.AUTH) {
+                                popUpTo(Rutas.PRINCIPAL) { inclusive = true }
+                            }
                         }
                     }
                 )

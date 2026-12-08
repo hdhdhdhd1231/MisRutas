@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +33,7 @@ fun PantallaLogin(
     cargando: Boolean,
     error: String?,
     alEntrar: (email: String, clave: String) -> Unit,
+    alEntrarConGoogle: () -> Unit,
     alIrARegistro: () -> Unit,
     alIrARecuperar: () -> Unit
 ) {
@@ -97,6 +99,14 @@ fun PantallaLogin(
             } else {
                 Text("Entrar")
             }
+        }
+
+        OutlinedButton(
+            onClick = alEntrarConGoogle,
+            enabled = !cargando,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Continuar con Google")
         }
 
         TextButton(onClick = alIrARecuperar) { Text("¿Has olvidado la contraseña?") }
