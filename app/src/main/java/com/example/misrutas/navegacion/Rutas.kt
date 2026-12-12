@@ -10,6 +10,7 @@ object Rutas {
     const val INICIO = "inicio"
     const val LISTA = "lista"
     const val DETALLE = "detalle/{visitaId}"
+    const val COMUNES = "comunes"
 
     fun detalle(visitaId: String) = "detalle/$visitaId"
 }

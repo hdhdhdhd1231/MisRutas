@@ -44,6 +44,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
+import com.example.misrutas.datos.LugarComunRepository
+import com.example.misrutas.pantallas.PantallaComunes
 
 
 @Composable
@@ -67,6 +69,9 @@ fun AppPantallas() {
     val visitasFiltradas = visitas.filter { visita ->
         visita.nombre.uppercase().contains(busqueda.trim().uppercase()) && (categoriaFiltro == null || visita.categoria == categoriaFiltro)
     }
+    val lugaresComunes = LugarComunRepository.obtenerLugares().filter { lugar ->
+        categoriaFiltro == null || lugar.categoria == categoriaFiltro
+    }
     val visitaAEditar = visitas.find { it.id == visitaAEditarId }
     val visitaABorrar = visitas.find { it.id == visitaABorrarId }
     val entrada by navController.currentBackStackEntryAsState()
@@ -76,6 +81,7 @@ fun AppPantallas() {
     val titulo = when (destino?.route) {
         Rutas.LISTA -> "Mis visitas"
         Rutas.DETALLE -> "Detalle"
+        Rutas.COMUNES -> "Recomendados"
         else -> "Inicio"
     }
 
@@ -118,12 +124,13 @@ fun AppPantallas() {
                         titulo = titulo,
                         esNivelSuperior = esNivelSuperior,
                         categoriaFiltro = categoriaFiltro,
+                        mostrarAnadir = destino.route != Rutas.COMUNES,
                         alAbrirMenu = { scope.launch { drawerState.open() } },
                         alVolver = { navController.navigateUp() },
                         alAnadir = { dialogoAltaAbierto = true },
                         alFiltrar = { categoria ->
                             categoriaFiltro = categoria
-                            navController.irASeccion(Rutas.LISTA)
+                            if (destino.route != Rutas.COMUNES) navController.irASeccion(Rutas.LISTA)
                         },
                         alCerrarSesion = { cerrarSesion() }
                     )
@@ -313,6 +320,13 @@ fun AppPantallas() {
                                 alBorrar = { visitaABorrarId = visita.id }
                             )
                         }
+                    }
+
+                    composable(Rutas.COMUNES) {
+                        PantallaComunes(
+                            lugares = lugaresComunes,
+                            categoriaFiltro = categoriaFiltro
+                        )
                     }
                 }
             }

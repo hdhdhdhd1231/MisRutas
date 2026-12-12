@@ -33,6 +33,7 @@ fun BarraSuperior(
     titulo: String,
     esNivelSuperior: Boolean,
     categoriaFiltro: String?,
+    mostrarAnadir: Boolean,
     alAbrirMenu: () -> Unit,
     alVolver: () -> Unit,
     alAnadir: () -> Unit,
@@ -60,8 +61,10 @@ fun BarraSuperior(
             }
         },
         actions = {
-            IconButton(onClick = alAnadir) {
-                Icon(Icons.Default.Add, contentDescription = "Nueva visita")
+            if (mostrarAnadir) {
+                IconButton(onClick = alAnadir) {
+                    Icon(Icons.Default.Add, contentDescription = "Nueva visita")
+                }
             }
             Box {
                 IconButton(onClick = { menuAbierto = true }) {

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
+import androidx.compose.material.icons.filled.Star
 
 
 data class Seccion(
@@ -16,7 +17,8 @@ data class Seccion(
 
 val seccionesMenu = listOf(
     Seccion(Rutas.INICIO, "Inicio", Icons.Default.Home),
-    Seccion(Rutas.LISTA, "Mis visitas", Icons.Default.DateRange)
+    Seccion(Rutas.LISTA, "Mis visitas", Icons.Default.DateRange),
+    Seccion(Rutas.COMUNES, "Recomendados", Icons.Default.Star)
 )
 
 fun NavDestination?.esSeccion(seccion: Seccion): Boolean = this?.route == seccion.ruta
